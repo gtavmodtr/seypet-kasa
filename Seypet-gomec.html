@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seypet Gün Sonu - Gömeç</title>
+<style>
+  :root {
+    --bg: #0b0b0d; --card: #16161a; --card-2: #1f1f25; --text: #f5f5f5; --muted: #8e8e99;
+    --border: #2a2a33; --accent: #ff7a1a; --accent-dark: #e8650a; --accent-soft: rgba(255,122,26,0.12);
+    --danger: #ff4d4d; --ok: #3ddc97; --warn: #ffb020;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  h1.baslik { margin: 0 0 12px; font-size: 1.4rem; }
+  .date-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  input {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+  }
+  input[type="text"] { min-width: 0; }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  h1.baslik { color: var(--text); letter-spacing: -0.02em; text-align: center; flex: 1 1 100%; }
+  h1.baslik::after {
+    content: ""; display: block; width: 48px; height: 3px; margin: 6px auto 0;
+    background: var(--accent); border-radius: 2px;
+  }
+  .card {
+    background: linear-gradient(160deg, var(--card) 0%, #101014 100%);
+    border: 1px solid var(--border); border-top: 3px solid var(--accent);
+    border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .card-head {
+    font-weight: 800; font-size: 1.15rem; margin-bottom: 10px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.04em; text-align: center;
+  }
+  .kasa-foot { border-top: 1px dashed var(--border) !important; }
+  .kasa-foot .toplam { color: var(--accent); }
+  .personel {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    font-size: 0.95rem; font-weight: 800; color: #ffffff;
+  }
+  .personel input { flex: 1; font-weight: 400; }
+  .personel input { border: 1px solid #a855f7; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.25); color: #c084fc; }
+  .personel input:focus { box-shadow: 0 0 0 3px rgba(168,85,247,0.35); }
+  .zhead, .zrow {
+    display: grid; grid-template-columns: 96px 1fr 1fr; gap: 6px; align-items: center;
+  }
+  .zhead { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .zhead span:not(:first-child), .zrow input { text-align: right; }
+  .zrow { margin-bottom: 6px; }
+  .zrow > span { font-size: 0.95rem; font-weight: 800; color: #ffffff; white-space: nowrap; }
+  .zrow input { width: 100%; }
+  .zkat { display: grid; grid-template-columns: 96px repeat(5, 1fr); gap: 6px; align-items: center; margin: -2px 0 8px; }
+  .zkat > span { font-size: 0.8rem; font-weight: 800; color: #ff8a1f; }
+  .zkat input { width: 100%; text-align: right; font-size: 0.7rem; padding: 5px 4px; min-width: 0; color: #5eead4; border: 1px solid #14b8a6; box-shadow: inset 0 0 0 1px rgba(20,184,166,0.25); }
+  .zkat input:focus { box-shadow: 0 0 0 3px rgba(20,184,166,0.35); }
+  .zkat input[data-tip="a"] { border: 1px solid #eab308; box-shadow: inset 0 0 0 1px rgba(234,179,8,0.25); color: #facc15; }
+  .zkat input[data-tip="a"]:focus { box-shadow: 0 0 0 3px rgba(234,179,8,0.35); }
+  .zblok { border: 1px solid #3f3f4a; border-radius: 10px; padding: 8px 10px 4px; margin-bottom: 10px; background: rgba(255,255,255,0.02); }
+  .zblok .zrow:last-child, .zblok .zkat:last-child { margin-bottom: 4px; }
+  .kat { font-size: 0.8rem; color: var(--muted); }
+  .kat span:last-child { color: #5eead4; font-weight: 700; text-align: right; }
+  .zrow input[data-tip="n"] { border: 1px solid #22c55e; box-shadow: inset 0 0 0 1px rgba(34,197,94,0.25); color: #4ade80; }
+  .zrow input[data-tip="c"] { border: 1px solid #3b82f6; box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25); color: #60a5fa; }
+  .zrow input[data-tip="a"] { border: 1px solid #eab308; box-shadow: inset 0 0 0 1px rgba(234,179,8,0.25); color: #facc15; }
+  .zrow input[data-tip="n"]:focus { box-shadow: 0 0 0 3px rgba(34,197,94,0.35); }
+  .zrow input[data-tip="c"]:focus { box-shadow: 0 0 0 3px rgba(59,130,246,0.35); }
+  .zrow input[data-tip="a"]:focus { box-shadow: 0 0 0 3px rgba(234,179,8,0.35); }
+  .kasa-foot {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    display: grid; gap: 6px; font-size: 0.9rem;
+  }
+  .kasa-foot > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .kasa-foot .cikan input { width: 140px; text-align: right; }
+  .kasa-foot .cikan > span:first-child { font-weight: 800; color: #39ff14; text-transform: uppercase; }
+  .kasa-foot .cikan input { border: 1px solid #39ff14; box-shadow: inset 0 0 0 1px rgba(57,255,20,0.25); color: #39ff14; font-weight: 800; }
+  .kasa-foot .cikan input:focus { box-shadow: 0 0 0 3px rgba(57,255,20,0.35); }
+  .kasa-foot .toplam { font-weight: 700; font-size: 1rem; }
+  .fark { font-weight: 700; }
+  .fark.fazla { color: var(--warn); }
+  .fark.acik { color: var(--danger); }
+  .fark.tam { color: var(--ok); }
+  .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    font: inherit; border: none; border-radius: 6px; padding: 10px 16px;
+    cursor: pointer; background: var(--accent); color: #fff;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover { background: var(--bg); }
+  button.danger { background: var(--danger); }
+  .modal-zemin { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-kutu { background: var(--card); border: 1px solid var(--border); border-top: 3px solid #ff7a1a; border-radius: 14px; padding: 18px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+  .modal-baslik { font-weight: 800; font-size: 1.05rem; color: #ff7a1a; text-transform: uppercase; margin-bottom: 10px; }
+  .iade-form { display: grid; gap: 8px; }
+  .iade-form label { font-size: 0.85rem; color: var(--muted); display: grid; gap: 4px; }
+  .iade-form input { width: 100%; }
+  .iade-form button { justify-self: end; }
+  .iade-liste-baslik { margin-top: 14px; font-weight: 700; font-size: 0.9rem; }
+  .iade-tablo { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.85rem; }
+  .iade-tablo th, .iade-tablo td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+  .iade-bos { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+  .modal-alt { display: flex; justify-content: flex-end; margin-top: 14px; }
+  button.kucuk { padding: 4px 8px; font-size: 0.8rem; }
+  .iade-bolum { border: 1px dashed #3f3f4a; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .iade-baslik { font-weight: 800; font-size: 0.85rem; color: #ff7a1a; text-transform: uppercase; margin-bottom: 8px; }
+  .iade-satir { display: grid; grid-template-columns: 1.4fr 1.6fr 1.1fr; gap: 6px; align-items: center; }
+  .iade-satir input { width: 100%; min-width: 0; font-size: 0.8rem; padding: 5px 6px; }
+  .iade-satir button { padding: 6px 10px; font-size: 0.8rem; }
+  .iade-satir2 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; margin-top: 6px; }
+  .iade-satir2 input { width: 100%; min-width: 0; font-size: 0.8rem; padding: 5px 6px; }
+  .iade-satir2 button { padding: 6px 12px; font-size: 0.8rem; }
+  .note { margin-top: 8px; color: var(--muted); font-size: 0.85rem; }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .logo-yazi { display: flex; flex-direction: column; line-height: 1; }
+  .logo-yazi span { font-weight: 900; font-size: 1.6rem; letter-spacing: 0.04em; color: #ff0033; text-shadow: 0 0 6px rgba(255,0,51,0.95), 0 0 18px rgba(255,0,51,0.6); }
+  .logo-yazi small { font-weight: 800; font-size: 0.9rem; letter-spacing: 0.28em; color: #ffffff; margin-top: 3px; text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 16px rgba(255,255,255,0.45); }
+  input:disabled { opacity: 0.55; cursor: not-allowed; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; background: var(--card-2); color: var(--muted); }
+  .kilit-banner {
+    display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.9rem;
+  }
+  @media print {
+    .actions, .note, .date-wrap input { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true">
+    <rect width="56" height="56" rx="14" fill="#0b0b0d"/>
+    <rect x="14" y="8" width="24" height="6" rx="2" fill="#ff7a1a"/>
+    <rect x="17" y="13" width="18" height="30" rx="3" fill="#ff7a1a"/>
+    <rect x="21" y="17" width="10" height="7" rx="1.5" fill="#0b0b0d"/>
+    <path d="M35 22 Q43 22 43 30 L43 38" stroke="#ff7a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="39" y="37" width="8" height="5" rx="2" fill="#ff7a1a"/>
+    <rect x="11" y="43" width="32" height="4" rx="2" fill="#ff7a1a"/>
+  </svg>
+    <div class="logo-yazi"><span>SEYPET</span><small>MARKET</small></div>
+  </div>
+  <div class="top">
+    <h1 class="baslik">Seypet Gün Sonu Tablosu</h1>
+    <div class="date-wrap">
+      <label for="tarih">Tarih:</label>
+      <input type="date" id="tarih">
+    </div>
+  </div>
+
+  <div class="card" id="kart"></div>
+
+  <div class="kilit-banner" id="kilitBanner">Bu kayıt kilitlendi. Değişiklik için merkez bilgisayardan kilit açılmalı.</div>
+  <div class="actions">
+    <button id="kayitBtn" onclick="kayitEt()">Kayıt Et</button>
+    <button class="secondary" onclick="yazdir()">Yazdır</button>
+    <button class="danger" onclick="gunuSifirla()">Bu Günü Sıfırla</button>
+  </div>
+  <p class="note">Veriler bu cihazın tarayıcısında, Gömeç kasasına ve seçili tarihe göre saklanır.</p>
+  <div id="durum" class="note" style="margin-top:8px;"></div>
+</div>
+
+<script>
+  const KASA_ADI = "Gömeç";
+  const KASA_ID = "gomec";
+  const STORAGE_PREFIX = "gunsonu-gomec-";
+  // Bulut bilgileri: kasiyerin görmediği şekilde programın içine gömülüdür
+  const BULUT_URL = "https://arbnagaipintedrujdsm.supabase.co";
+  const BULUT_ANAHTAR = "sb_publishable_3ZZpg2a1OTR7NmeZiCowxQ_Vpbq22jm";
+  const Z_SAYISI = 3;
+  const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+  const tarihInput = document.getElementById('tarih');
+  const kart = document.getElementById('kart');
+  document.title = 'Seypet Gün Sonu - ' + KASA_ADI;
+
+  // Yerel tarih (UTC farkı yüzünden bir gün kaymasın)
+  function bugunStr() {
+    const d = new Date();
+    const ay = String(d.getMonth() + 1).padStart(2, '0');
+    const gun = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + ay + '-' + gun;
+  }
+
+  let state = {};
+
+  function bosGun() {
+    return {
+      personel: '',
+      cikan: '',
+      iadeler: [],
+      z: Array.from({ length: Z_SAYISI }, () => ({ n: '', c: '', a: '', tk: '', gd: '', ic: '', mm: '' }))
+    };
+  }
+
+  function anahtar() { return STORAGE_PREFIX + tarihInput.value; }
+
+  function yukle() {
+    try {
+      const s = localStorage.getItem(anahtar());
+      state = s ? JSON.parse(s) : bosGun();
+      if (state.z && state.z.length > Z_SAYISI) state.z = state.z.slice(0, Z_SAYISI);
+      if (!state.iadeler) state.iadeler = [];
+    } catch (e) {
+      state = bosGun();
+    }
+  }
+
+  // ---- Personel girişi (şifre ile) ----
+  async function sifreHash(sifre) {
+    const veri = new TextEncoder().encode('seypet:' + sifre);
+    const bayt = new Uint8Array(await crypto.subtle.digest('SHA-256', veri));
+    return Array.from(bayt, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function personelGirisIste() {
+    while (true) {
+      const sifre = prompt('Personel şifresi:');
+      if (sifre === null) return;
+      try {
+        const h = await sifreHash(sifre);
+        const url = BULUT_URL + '/rest/v1/personeller?select=ad&kasa_id=eq.' + KASA_ID +
+                    '&aktif=eq.true&sifre_hash=eq.' + h + '&limit=1';
+        const r = await fetch(url, { cache: 'no-store',
+          headers: { apikey: BULUT_ANAHTAR, Authorization: 'Bearer ' + BULUT_ANAHTAR } });
+        if (!r.ok) { alert('Personel listesine ulaşılamadı.'); return; }
+        const satirlar = await r.json();
+        if (satirlar.length) {
+          state.personel = satirlar[0].ad;
+          kaydet();
+          kartiCiz();
+          hesapla();
+          return;
+        }
+        alert('Şifre hatalı.');
+      } catch (e) {
+        alert('Bağlantı hatası, giriş yapılamadı.');
+        return;
+      }
+    }
+  }
+
+  function personelKontrol() {
+    if (!state.personel) personelGirisIste();
+  }
+
+  function personelCikis() {
+    if (kilitli) return;
+    if (!confirm('Personel oturumu kapatılsın mı?')) return;
+    state.personel = '';
+    kaydet();
+    kartiCiz();
+    hesapla();
+    personelGirisIste();
+  }
+
+  function kaydet() {
+    try { localStorage.setItem(anahtar(), JSON.stringify(state)); } catch (e) {}
+    sunucuyaGonder();
+  }
+
+  function sunucuAdresi() {
+    return BULUT_URL.replace(/\/$/, '');
+  }
+
+  function durumYaz(metin) {
+    const el = document.getElementById('durum');
+    if (el) el.textContent = metin;
+  }
+
+  function sunucuyaGonder() {
+    const adres = sunucuAdresi();
+    const anahtar = BULUT_ANAHTAR;
+    if (!adres || !anahtar) { durumYaz('Bulut bilgileri girilmedi, veriler sadece bu bilgisayarda'); return; }
+    fetch(adres + '/rest/v1/kayitlar?on_conflict=tarih,kasa_id', {
+      method: 'POST',
+      headers: {
+        'apikey': anahtar,
+        'Authorization': 'Bearer ' + anahtar,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        tarih: tarihInput.value,
+        kasa_id: KASA_ID,
+        kasa_adi: KASA_ADI,
+        personel: state.personel || '',
+        veri: state,
+        guncelleme: new Date().toISOString()
+      })
+    })
+      .then(r => durumYaz(r.ok ? 'Buluta gönderildi ' + new Date().toLocaleTimeString('tr-TR') : 'Gönderilemedi (' + r.status + ')'))
+      .catch(() => durumYaz('Buluta ulaşılamadı, veri bu bilgisayarda kayıtlı'));
+  }
+
+  function kacis(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  // Türkçe ondalık virgülünü de kabul eder
+  function pf(v) {
+    const x = parseFloat(String(v || '').replace(',', '.'));
+    return isNaN(x) ? 0 : x;
+  }
+
+  function kartiCiz() {
+    let zler = '';
+    for (let z = 1; z <= Z_SAYISI; z++) {
+      const r = state.z[z - 1];
+      zler += `
+        <div class="zblok">
+        <div class="zrow">
+          <span>Z Raporu ${z}</span>
+          <input type="text" inputmode="decimal" placeholder="Nakit" value="${kacis(r.n)}" data-z="${z}" data-tip="n">
+          <input type="text" inputmode="decimal" placeholder="Kredi Kartı" value="${kacis(r.c)}" data-z="${z}" data-tip="c">
+        </div>
+        <div class="zkat">
+          <span>Kategori</span>
+          <input type="text" inputmode="decimal" placeholder="TEKEL %0" value="${kacis(r.tk || '')}" data-z="${z}" data-tip="tk">
+          <input type="text" inputmode="decimal" placeholder="GIDA %1" value="${kacis(r.gd || '')}" data-z="${z}" data-tip="gd">
+          <input type="text" inputmode="decimal" placeholder="İÇECEK %10" value="${kacis(r.ic || '')}" data-z="${z}" data-tip="ic">
+          <input type="text" inputmode="decimal" placeholder="MUH.MAL %20" value="${kacis(r.mm || '')}" data-z="${z}" data-tip="mm">
+          <input type="text" inputmode="decimal" placeholder="ADBLUE" value="${kacis(r.a)}" data-z="${z}" data-tip="a">
+        </div>
+        </div>`;
+    }
+    kart.innerHTML = `
+      <div class="card-head">${KASA_ADI}</div>
+      <div class="personel">
+        <span>Personel</span>
+        <input type="text" value="${kacis(state.personel || '')}" data-personel="1" readonly placeholder="Giriş yapılmadı">
+        <button class="secondary kucuk" ${kilitli ? 'disabled' : ''} onclick="personelCikis()">Değiştir</button>
+      </div>
+      <div class="zhead"><span></span><span>Nakit</span><span>Kredi Kartı</span></div>
+      ${zler}
+      <div class="iade-bolum">
+        <div class="iade-baslik">İade Ürün</div>
+        <div class="iade-satir">
+          <input type="text" id="iadeBarkod" inputmode="numeric" placeholder="Barkod"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();iadeEkle();}">
+          <input type="text" id="iadeUrunAdi" placeholder="Ürün adı">
+          <input type="text" inputmode="decimal" id="iadeFiyat" placeholder="Fiyat">
+        </div>
+        <div class="iade-satir2">
+          <input type="date" id="iadeTarih">
+          <input type="time" id="iadeSaat">
+          <button id="iadeEkleBtn" onclick="iadeEkle()">Ekle</button>
+        </div>
+        <div id="iadeListe"></div>
+      </div>
+      <div class="kasa-foot">
+        <div class="cikan">
+          <span>Kasadan çıkan nakit</span>
+          <input type="text" inputmode="decimal" placeholder="0,00" value="${kacis(state.cikan)}" data-cikan="1">
+        </div>
+        <div><span>Nakit (AdBlue düşülmüş)</span><b id="n">-</b></div>
+        <div><span>Kredi Kartı</span><b id="c">-</b></div>
+        <div><span>AdBlue</span><b id="a">-</b></div>
+        <div class="toplam"><span>Toplam</span><span id="t">-</span></div>
+        <div><span>Fark</span><span class="fark" id="f">-</span></div>
+        <div class="kat"><span>Kategoriler</span><span id="kat">-</span></div>
+        <div class="kat"><span>İade toplamı</span><span id="iadeTop">-</span></div>
+      </div>`;
+    iadeHazirla();
+  }
+
+  // Fark = kasadan çıkan nakit - net nakit. Pozitifse fazla, negatifse açık.
+  function farkYazi(fark) {
+    if (Math.abs(fark) < 0.005) return { metin: para.format(0) + ' (Tam)', sinif: 'tam' };
+    if (fark > 0) return { metin: '+' + para.format(fark) + ' (Fazla)', sinif: 'fazla' };
+    return { metin: para.format(fark) + ' (Açık)', sinif: 'acik' };
+  }
+
+  function hesapla() {
+    let nakit = 0, kartTop = 0, adblue = 0, tk = 0, gd = 0, ic = 0, mm = 0;
+    state.z.forEach(r => { nakit += pf(r.n); kartTop += pf(r.c); adblue += pf(r.a); tk += pf(r.tk); gd += pf(r.gd); ic += pf(r.ic); mm += pf(r.mm); });
+    document.getElementById('kat').textContent = 'TEKEL ' + para.format(tk) + ' · GIDA ' + para.format(gd) + ' · İÇECEK ' + para.format(ic) + ' · MUH.MAL ' + para.format(mm);
+    const netNakit = nakit - adblue;   // AdBlue nakit tutarından düşülür
+    const toplam = netNakit + kartTop;
+    const iadeTop = (state.iadeler || []).reduce((t, x) => t + pf(x.fiyat), 0);
+    const cikan = pf(state.cikan) - iadeTop;   // iade tutarları kasadan çıkan nakitten düşülür
+    const fark = cikan - netNakit;
+    document.getElementById('iadeTop').textContent = para.format(iadeTop);
+
+    document.getElementById('n').textContent = para.format(netNakit);
+    document.getElementById('c').textContent = para.format(kartTop);
+    document.getElementById('a').textContent = para.format(adblue);
+    document.getElementById('t').textContent = para.format(toplam);
+
+    const f = farkYazi(fark);
+    const fEl = document.getElementById('f');
+    fEl.textContent = f.metin;
+    fEl.className = 'fark ' + f.sinif;
+    kilitUygula();
+  }
+
+  // Giriş alanları kart yeniden çizilmeden güncellenir, odak korunur
+  kart.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.personel) state.personel = el.value;
+    else if (el.dataset.cikan) state.cikan = el.value;
+    else if (el.dataset.z) state.z[Number(el.dataset.z) - 1][el.dataset.tip] = el.value;
+    kaydet();
+    hesapla();
+  });
+
+  tarihInput.addEventListener('change', () => sayfaYukle());
+
+  // ---- Kayıt ve kilit ----
+  let kilitli = false;
+
+  function bulutAyar() {
+    return { adres: sunucuAdresi(), anahtar: BULUT_ANAHTAR };
+  }
+
+  function kilitUygula() {
+    document.querySelectorAll('#kart input').forEach(i => i.disabled = kilitli);
+    document.querySelectorAll('.actions button.danger, #kayitBtn').forEach(b => b.disabled = kilitli);
+    document.getElementById('kilitBanner').style.display = kilitli ? 'block' : 'none';
+  }
+
+  async function sayfaYukle() {
+    yukle();
+    kilitli = false;
+    const ayar = bulutAyar();
+    if (ayar.adres && ayar.anahtar) {
+      try {
+        const url = ayar.adres + '/rest/v1/kayitlar?select=veri,kilitli&tarih=eq.' +
+                    encodeURIComponent(tarihInput.value) + '&kasa_id=eq.' + KASA_ID;
+        const r = await fetch(url, {
+          cache: 'no-store',
+          headers: { apikey: ayar.anahtar, Authorization: 'Bearer ' + ayar.anahtar }
+        });
+        const satirlar = await r.json();
+        if (satirlar.length && satirlar[0].kilitli) {
+          state = satirlar[0].veri;
+          kilitli = true;
+          try { localStorage.setItem(anahtar(), JSON.stringify(state)); } catch (e) {}
+        }
+      } catch (e) {
+        durumYaz('Buluta ulaşılamadı, veriler bu bilgisayarda');
+      }
+    }
+    kartiCiz();
+    hesapla();
+  }
+
+  async function buluttaKaydet(kilitliMi) {
+    const ayar = bulutAyar();
+    if (!ayar.adres || !ayar.anahtar) return false;
+    try {
+      const r = await fetch(ayar.adres + '/rest/v1/kayitlar?on_conflict=tarih,kasa_id', {
+        method: 'POST',
+        headers: {
+          apikey: ayar.anahtar,
+          Authorization: 'Bearer ' + ayar.anahtar,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          tarih: tarihInput.value,
+          kasa_id: KASA_ID,
+          kasa_adi: KASA_ADI,
+          personel: state.personel || '',
+          veri: state,
+          kilitli: kilitliMi,
+          guncelleme: new Date().toISOString()
+        })
+      });
+      return r.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function kayitEt() {
+    if (!bulutAyar().adres || !bulutAyar().anahtar) {
+      alert('Önce bulut adresi ve anahtarını girin.');
+      return;
+    }
+    if (!confirm('Kayıt edilsin mi? Kayıttan sonra değişiklik yapılamaz, kilidi yalnızca merkez bilgisayar açabilir.')) return;
+    const ok = await buluttaKaydet(true);
+    if (ok) {
+      kilitli = true;
+      kilitUygula();
+      durumYaz('Kayıt edildi ve kilitlendi.');
+    } else {
+      alert('Kayıt gönderilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');
+    }
+  }
+
+  function ozetiKopyala() {
+    const t = document.getElementById('t').textContent;
+    const f = document.getElementById('f').textContent;
+    const p = state.personel ? ` (${state.personel})` : '';
+    const metin = `Gün Sonu Özeti - ${tarihInput.value || '-'}\n${KASA_ADI}${p}\n` +
+                  `Toplam: ${t}\nFark: ${f}`;
+    navigator.clipboard.writeText(metin)
+      .then(() => alert('Özet panoya kopyalandı.'))
+      .catch(() => alert('Kopyalama başarısız oldu.'));
+  }
+
+  // ---- İade ürün (kart içinde) ----
+  function iadeHazirla() {
+    const d = new Date();
+    document.getElementById('iadeTarih').value = bugunStr();
+    document.getElementById('iadeSaat').value =
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    iadeListeCiz();
+  }
+
+  function iadeListeCiz() {
+    const liste = state.iadeler || [];
+    const kutu = document.getElementById('iadeListe');
+    if (liste.length === 0) {
+      kutu.innerHTML = '<div class="iade-bos">Bu gün için iade kaydı yok.</div>';
+    } else {
+      kutu.innerHTML = '<table class="iade-tablo"><thead><tr><th>Barkod</th><th>Ürün</th><th>Fiyat</th><th>Tarih</th><th>Saat</th><th></th></tr></thead><tbody>' +
+        liste.map((x, i) => `<tr><td>${kacis(x.barkod)}</td><td>${kacis(x.urun || '')}</td><td>${para.format(pf(x.fiyat))}</td><td>${kacis(x.tarih)}</td><td>${kacis(x.saat)}</td>` +
+          `<td><button class="danger kucuk" ${kilitli ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
+        '</tbody></table>';
+    }
+    ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat', 'iadeEkleBtn'].forEach(id => {
+      document.getElementById(id).disabled = kilitli;
+    });
+  }
+
+  function iadeEkle() {
+    if (kilitli) return;
+    const barkod = document.getElementById('iadeBarkod').value.trim();
+    const tarih = document.getElementById('iadeTarih').value;
+    const saat = document.getElementById('iadeSaat').value;
+    const fiyat = pf(document.getElementById('iadeFiyat').value);
+    const urun = document.getElementById('iadeUrunAdi').value.trim();
+    if (!barkod) { alert('Barkod numarası girin.'); return; }
+    if (!(fiyat > 0)) { alert('Ürün fiyatını girin.'); return; }
+    if (!tarih || !saat) { alert('Alınan tarih ve saati girin.'); return; }
+    state.iadeler = state.iadeler || [];
+    state.iadeler.push({ barkod: barkod, urun: urun, fiyat: fiyat, tarih: tarih, saat: saat });
+    kaydet();
+    document.getElementById('iadeBarkod').value = '';
+    document.getElementById('iadeFiyat').value = '';
+    document.getElementById('iadeUrunAdi').value = '';
+    iadeListeCiz();
+    document.getElementById('iadeBarkod').focus();
+  }
+
+  function iadeSil(i) {
+    if (kilitli) return;
+    if (!confirm('Bu iade kaydı silinsin mi?')) return;
+    state.iadeler.splice(i, 1);
+    kaydet();
+    iadeListeCiz();
+  }
+
+  function yazdir() { window.print(); }
+
+  function gunuSifirla() {
+    if (!confirm('Seçili tarihteki tüm girişler silinsin mi?')) return;
+    state = bosGun();
+    kaydet();
+    kartiCiz();
+    hesapla();
+  }
+
+  // Tarih her zaman bugündür ve kasiyer tarafından değiştirilemez
+  tarihInput.value = bugunStr();
+  tarihInput.disabled = true;
+
+  // Gün değişince (gece yarısı) program yeni günün boş formuna geçer
+  setInterval(() => {
+    if (tarihInput.value !== bugunStr()) {
+      tarihInput.value = bugunStr();
+      sayfaYukle().then(personelKontrol);
+    }
+  }, 30000);
+  sayfaYukle().then(personelKontrol);
+</script>
+</body>
+</html>
