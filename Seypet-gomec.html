@@ -445,6 +445,7 @@
         <div><span>Fark</span><span class="fark" id="f">-</span></div>
         <div class="kat"><span>Kategoriler</span><span id="kat">-</span></div>
         <div class="kat"><span>İade toplamı</span><span id="iadeTop">-</span></div>
+        <div class="kat"><span>Beklenen nakit (iade düşülmüş)</span><span id="netCikan">-</span></div>
       </div>`;
     iadeHazirla();
   }
@@ -463,9 +464,10 @@
     const netNakit = nakit - adblue;   // AdBlue nakit tutarından düşülür
     const toplam = netNakit + kartTop;
     const iadeTop = (state.iadeler || []).reduce((t, x) => t + pf(x.fiyat), 0);
-    const cikan = pf(state.cikan) - iadeTop;   // iade tutarları kasadan çıkan nakitten düşülür
-    const fark = cikan - netNakit;
+    const cikan = pf(state.cikan);
+    const fark = cikan - (netNakit - iadeTop);   // iadeler beklenen nakitten düşülür
     document.getElementById('iadeTop').textContent = para.format(iadeTop);
+    document.getElementById('netCikan').textContent = para.format(netNakit - iadeTop);
 
     document.getElementById('n').textContent = para.format(netNakit);
     document.getElementById('c').textContent = para.format(kartTop);
@@ -623,6 +625,7 @@
     state.iadeler = state.iadeler || [];
     state.iadeler.push({ barkod: barkod, urun: urun, fiyat: fiyat, tarih: tarih, saat: saat });
     kaydet();
+    hesapla();
     document.getElementById('iadeBarkod').value = '';
     document.getElementById('iadeFiyat').value = '';
     document.getElementById('iadeUrunAdi').value = '';
@@ -635,6 +638,7 @@
     if (!(await onay('Bu iade kaydı silinsin mi?'))) return;
     state.iadeler.splice(i, 1);
     kaydet();
+    hesapla();
     iadeListeCiz();
   }
 
