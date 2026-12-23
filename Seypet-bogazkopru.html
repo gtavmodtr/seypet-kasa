@@ -383,8 +383,18 @@
   }
 
   // Türkçe ondalık virgülünü de kabul eder
+  // Tutarı Türkçe biçimde yazar: binlik nokta, ondalık virgül (16835 -> 16.835)
+  function tutarBicimle(deger) {
+    const parcalar = String(deger).replace(/[^\d,]/g, '').split(',');
+    const tam = parcalar[0].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return parcalar.length > 1 ? tam + ',' + parcalar.slice(1).join('').slice(0, 2) : tam;
+  }
+
   function pf(v) {
-    const x = parseFloat(String(v || '').replace(',', '.'));
+    let s = String(v || '').trim();
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const x = parseFloat(s);
     return isNaN(x) ? 0 : x;
   }
 
@@ -396,16 +406,16 @@
         <div class="zblok">
         <div class="zrow">
           <span>Z Raporu ${z}</span>
-          <input type="text" inputmode="decimal" placeholder="Nakit" value="${kacis(r.n)}" data-z="${z}" data-tip="n">
-          <input type="text" inputmode="decimal" placeholder="Kredi Kartı" value="${kacis(r.c)}" data-z="${z}" data-tip="c">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="Nakit" value="${kacis(r.n)}" data-z="${z}" data-tip="n">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="Kredi Kartı" value="${kacis(r.c)}" data-z="${z}" data-tip="c">
         </div>
         <div class="zkat">
           <span>Kategori</span>
-          <input type="text" inputmode="decimal" placeholder="TEKEL %0" value="${kacis(r.tk || '')}" data-z="${z}" data-tip="tk">
-          <input type="text" inputmode="decimal" placeholder="GIDA %1" value="${kacis(r.gd || '')}" data-z="${z}" data-tip="gd">
-          <input type="text" inputmode="decimal" placeholder="İÇECEK %10" value="${kacis(r.ic || '')}" data-z="${z}" data-tip="ic">
-          <input type="text" inputmode="decimal" placeholder="MUH.MAL %20" value="${kacis(r.mm || '')}" data-z="${z}" data-tip="mm">
-          <input type="text" inputmode="decimal" placeholder="ADBLUE" value="${kacis(r.a)}" data-z="${z}" data-tip="a">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="TEKEL %0" value="${kacis(r.tk || '')}" data-z="${z}" data-tip="tk">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="GIDA %1" value="${kacis(r.gd || '')}" data-z="${z}" data-tip="gd">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="İÇECEK %10" value="${kacis(r.ic || '')}" data-z="${z}" data-tip="ic">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="MUH.MAL %20" value="${kacis(r.mm || '')}" data-z="${z}" data-tip="mm">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="ADBLUE" value="${kacis(r.a)}" data-z="${z}" data-tip="a">
         </div>
         </div>`;
     }
@@ -424,7 +434,7 @@
           <input type="text" id="iadeBarkod" inputmode="numeric" placeholder="Barkod"
                  onkeydown="if(event.key==='Enter'){event.preventDefault();iadeEkle();}">
           <input type="text" id="iadeUrunAdi" placeholder="Ürün adı">
-          <input type="text" inputmode="decimal" id="iadeFiyat" placeholder="Fiyat">
+          <input type="text" inputmode="decimal" class="tutar" id="iadeFiyat" placeholder="Fiyat">
         </div>
         <div class="iade-satir2">
           <input type="date" id="iadeTarih">
@@ -436,7 +446,7 @@
       <div class="kasa-foot">
         <div class="cikan">
           <span>Kasadan çıkan nakit</span>
-          <input type="text" inputmode="decimal" placeholder="0,00" value="${kacis(state.cikan)}" data-cikan="1">
+          <input type="text" inputmode="decimal" class="tutar" placeholder="0,00" value="${kacis(state.cikan)}" data-cikan="1">
         </div>
         <div><span>Nakit (AdBlue düşülmüş)</span><b id="n">-</b></div>
         <div><span>Kredi Kartı</span><b id="c">-</b></div>
@@ -484,6 +494,7 @@
   // Giriş alanları kart yeniden çizilmeden güncellenir, odak korunur
   kart.addEventListener('input', e => {
     const el = e.target;
+    if (el.classList.contains('tutar')) el.value = tutarBicimle(el.value);
     if (el.dataset.personel) state.personel = el.value;
     else if (el.dataset.cikan) state.cikan = el.value;
     else if (el.dataset.z) state.z[Number(el.dataset.z) - 1][el.dataset.tip] = el.value;
@@ -491,6 +502,13 @@
     hesapla();
   });
 
+  kart.addEventListener('focusout', e => {
+    const el = e.target;
+    if (el.classList.contains('tutar') && el.value && !el.value.includes(',')) {
+      el.value += ',00';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
   tarihInput.addEventListener('change', () => sayfaYukle());
 
   // ---- Kayıt ve kilit ----
