@@ -135,6 +135,32 @@
 </style>
 </head>
 <body>
+<div id="diyalogZemin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;z-index:1000;">
+  <div style="background:#16161a;border:1px solid #2a2a33;border-top:3px solid #ff7a1a;border-radius:14px;padding:22px;width:min(90vw,360px);">
+    <div id="diyalogMetin" style="font-size:0.95rem;line-height:1.4;color:#f5f5f5;margin-bottom:16px;white-space:pre-line;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button id="diyalogIptal" onclick="diyalogKapat(false)"
+              style="padding:10px 16px;border-radius:6px;border:1px solid #2a2a33;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
+      <button id="diyalogTamam" onclick="diyalogKapat(true)"
+              style="padding:10px 16px;border:none;border-radius:6px;background:#ff7a1a;color:#111;font-weight:800;cursor:pointer;">Tamam</button>
+    </div>
+  </div>
+</div>
+<div id="personelSifreZemin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;z-index:999;">
+  <div style="background:#16161a;border:1px solid #2a2a33;border-top:3px solid #22c55e;border-radius:14px;padding:22px;width:min(90vw,340px);">
+    <h2 style="margin:0 0 12px;color:#22c55e;font-size:1.05rem;text-transform:uppercase;">Personel Girişi</h2>
+    <input type="password" id="personelSifreInput" placeholder="Personel şifresi"
+           onkeydown="if(event.key==='Enter')personelSifreGonder()"
+           style="width:100%;font:inherit;padding:8px;border-radius:6px;border:1px solid #2a2a33;background:#1f1f25;color:#f5f5f5;">
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="personelSifreIptal()"
+              style="flex:1;padding:10px;border-radius:6px;border:1px solid #2a2a33;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
+      <button onclick="personelSifreGonder()"
+              style="flex:1;padding:10px;border:none;border-radius:6px;background:#22c55e;color:#000;font-weight:800;cursor:pointer;">Giriş</button>
+    </div>
+    <div id="personelSifreHata" style="color:#ff4d4d;font-size:0.85rem;margin-top:8px;min-height:1em;"></div>
+  </div>
+</div>
 <div class="wrap">
   <div class="logo">
     <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true">
@@ -221,9 +247,61 @@
     return Array.from(bayt, b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  // ---- Sayfa içi uyarı ve onay penceresi ----
+  let diyalogCozum = null;
+
+  function diyalogAc(mesaj, onayli) {
+    return new Promise(resolve => {
+      diyalogCozum = resolve;
+      document.getElementById('diyalogMetin').textContent = mesaj;
+      document.getElementById('diyalogIptal').style.display = onayli ? '' : 'none';
+      document.getElementById('diyalogZemin').style.display = 'flex';
+      document.getElementById('diyalogTamam').focus();
+    });
+  }
+
+  function diyalogKapat(sonuc) {
+    document.getElementById('diyalogZemin').style.display = 'none';
+    const c = diyalogCozum;
+    diyalogCozum = null;
+    if (c) c(sonuc);
+  }
+
+  function uyari(mesaj) { return diyalogAc(mesaj, false); }
+  function onay(mesaj) { return diyalogAc(mesaj, true); }
+
+  // ---- Personel şifre penceresi (sayfa içi) ----
+  let personelSifreCozum = null;
+
+  function personelSifreIste(mesaj) {
+    return new Promise(resolve => {
+      personelSifreCozum = resolve;
+      document.getElementById('personelSifreInput').value = '';
+      document.getElementById('personelSifreHata').textContent = mesaj || '';
+      document.getElementById('personelSifreZemin').style.display = 'flex';
+      document.getElementById('personelSifreInput').focus();
+    });
+  }
+
+  function personelSifreGonder() {
+    const v = document.getElementById('personelSifreInput').value;
+    if (!v) {
+      document.getElementById('personelSifreHata').textContent = 'Şifre girin.';
+      return;
+    }
+    document.getElementById('personelSifreZemin').style.display = 'none';
+    personelSifreCozum(v);
+  }
+
+  function personelSifreIptal() {
+    document.getElementById('personelSifreZemin').style.display = 'none';
+    personelSifreCozum(null);
+  }
+
   async function personelGirisIste() {
+    let mesaj = '';
     while (true) {
-      const sifre = prompt('Personel şifresi:');
+      const sifre = await personelSifreIste(mesaj);
       if (sifre === null) return;
       try {
         const h = await sifreHash(sifre);
@@ -231,7 +309,7 @@
                     '&aktif=eq.true&sifre_hash=eq.' + h + '&limit=1';
         const r = await fetch(url, { cache: 'no-store',
           headers: { apikey: BULUT_ANAHTAR, Authorization: 'Bearer ' + BULUT_ANAHTAR } });
-        if (!r.ok) { alert('Personel listesine ulaşılamadı.'); return; }
+        if (!r.ok) { mesaj = 'Personel listesine ulaşılamadı.'; continue; }
         const satirlar = await r.json();
         if (satirlar.length) {
           state.personel = satirlar[0].ad;
@@ -240,10 +318,9 @@
           hesapla();
           return;
         }
-        alert('Şifre hatalı.');
+        mesaj = 'Şifre hatalı.';
       } catch (e) {
-        alert('Bağlantı hatası, giriş yapılamadı.');
-        return;
+        mesaj = 'Bağlantı hatası, tekrar deneyin.';
       }
     }
   }
@@ -252,9 +329,9 @@
     if (!state.personel) personelGirisIste();
   }
 
-  function personelCikis() {
+  async function personelCikis() {
     if (kilitli) return;
-    if (!confirm('Personel oturumu kapatılsın mı?')) return;
+    if (!(await onay('Personel oturumu kapatılsın mı?'))) return;
     state.personel = '';
     kaydet();
     kartiCiz();
@@ -483,17 +560,17 @@
 
   async function kayitEt() {
     if (!bulutAyar().adres || !bulutAyar().anahtar) {
-      alert('Önce bulut adresi ve anahtarını girin.');
+      uyari('Önce bulut adresi ve anahtarını girin.');
       return;
     }
-    if (!confirm('Kayıt edilsin mi? Kayıttan sonra değişiklik yapılamaz, kilidi yalnızca merkez bilgisayar açabilir.')) return;
+    if (!(await onay('Kayıt edilsin mi? Kayıttan sonra değişiklik yapılamaz, kilidi yalnızca merkez bilgisayar açabilir.'))) return;
     const ok = await buluttaKaydet(true);
     if (ok) {
       kilitli = true;
       kilitUygula();
       durumYaz('Kayıt edildi ve kilitlendi.');
     } else {
-      alert('Kayıt gönderilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');
+      uyari('Kayıt gönderilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');
     }
   }
 
@@ -504,8 +581,8 @@
     const metin = `Gün Sonu Özeti - ${tarihInput.value || '-'}\n${KASA_ADI}${p}\n` +
                   `Toplam: ${t}\nFark: ${f}`;
     navigator.clipboard.writeText(metin)
-      .then(() => alert('Özet panoya kopyalandı.'))
-      .catch(() => alert('Kopyalama başarısız oldu.'));
+      .then(() => uyari('Özet panoya kopyalandı.'))
+      .catch(() => uyari('Kopyalama başarısız oldu.'));
   }
 
   // ---- İade ürün (kart içinde) ----
@@ -540,9 +617,9 @@
     const saat = document.getElementById('iadeSaat').value;
     const fiyat = pf(document.getElementById('iadeFiyat').value);
     const urun = document.getElementById('iadeUrunAdi').value.trim();
-    if (!barkod) { alert('Barkod numarası girin.'); return; }
-    if (!(fiyat > 0)) { alert('Ürün fiyatını girin.'); return; }
-    if (!tarih || !saat) { alert('Alınan tarih ve saati girin.'); return; }
+    if (!barkod) { uyari('Barkod numarası girin.'); return; }
+    if (!(fiyat > 0)) { uyari('Ürün fiyatını girin.'); return; }
+    if (!tarih || !saat) { uyari('Alınan tarih ve saati girin.'); return; }
     state.iadeler = state.iadeler || [];
     state.iadeler.push({ barkod: barkod, urun: urun, fiyat: fiyat, tarih: tarih, saat: saat });
     kaydet();
@@ -553,9 +630,9 @@
     document.getElementById('iadeBarkod').focus();
   }
 
-  function iadeSil(i) {
+  async function iadeSil(i) {
     if (kilitli) return;
-    if (!confirm('Bu iade kaydı silinsin mi?')) return;
+    if (!(await onay('Bu iade kaydı silinsin mi?'))) return;
     state.iadeler.splice(i, 1);
     kaydet();
     iadeListeCiz();
@@ -563,8 +640,8 @@
 
   function yazdir() { window.print(); }
 
-  function gunuSifirla() {
-    if (!confirm('Seçili tarihteki tüm girişler silinsin mi?')) return;
+  async function gunuSifirla() {
+    if (!(await onay('Seçili tarihteki tüm girişler silinsin mi?'))) return;
     state = bosGun();
     kaydet();
     kartiCiz();
