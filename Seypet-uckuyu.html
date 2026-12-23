@@ -132,13 +132,30 @@
     body { background: #fff; color: #000; }
     .card { border: 1px solid #999; }
     @page { size: A4; margin: 6mm; }
-    .wrap { zoom: 0.66; max-width: none !important; }
+    .wrap { zoom: 0.6; max-width: none !important; }
     body { padding: 0 !important; }
     .logo { margin-bottom: 4px; }
     .iade-satir, .iade-satir2, #durum, .kilit-banner { display: none !important; }
     .zblok, .iade-bolum { page-break-inside: avoid; break-inside: avoid; }
     .card { page-break-inside: auto; }
+    #kart { min-height: 1450px; display: flex; flex-direction: column; }
+    #kart .kasa-foot { margin-top: auto; }
   }
+</style>
+<style id="tasarim-imza-stil">
+  .tasarim-imza {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    max-width: 360px; margin: 28px auto 12px; padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #8e8e99; user-select: none;
+  }
+  .tasarim-imza b { color: #ff7a1a; font-weight: 700; letter-spacing: 0.12em; }
+  .tasarim-imza .imza-nokta {
+    width: 5px; height: 5px; border-radius: 50%; background: #ff7a1a;
+    box-shadow: 0 0 8px rgba(255,122,26,0.7);
+  }
+  @media print { .tasarim-imza { display: none !important; } }
 </style>
 </head>
 <body>
@@ -324,7 +341,7 @@
       if (sifre === null) return;
       try {
         const h = await sifreHash(sifre);
-        const url = BULUT_URL + '/rest/v1/personeller?select=ad&kasa_id=eq.' + KASA_ID +
+        const url = BULUT_URL + '/rest/v1/personeller?select=id,ad&kasa_id=eq.' + KASA_ID +
                     '&aktif=eq.true&sifre_hash=eq.' + h + '&limit=1';
         const r = await fetch(url, { cache: 'no-store',
           headers: { apikey: BULUT_ANAHTAR, Authorization: 'Bearer ' + BULUT_ANAHTAR } });
@@ -332,6 +349,7 @@
         const satirlar = await r.json();
         if (satirlar.length) {
           state.personel = satirlar[0].ad;
+          state.personelId = satirlar[0].id;
           kaydet();
           kartiCiz();
           hesapla();
@@ -352,6 +370,7 @@
     if (kilitli) return;
     if (!(await onay('Personel oturumu kapatılsın mı?'))) return;
     state.personel = '';
+    state.personelId = null;
     kaydet();
     kartiCiz();
     hesapla();
@@ -530,6 +549,30 @@
   });
   tarihInput.addEventListener('change', () => sayfaYukle());
 
+  // ---- Gün sonu fark kaydı (personel bazlı) ----
+  function gunlukFarkHesapla() {
+    let nakit = 0, adblue = 0;
+    state.z.forEach(r => { nakit += pf(r.n); adblue += pf(r.a); });
+    const netNakit = nakit - adblue;
+    const iadeTop = (state.iadeler || []).reduce((t, x) => t + pf(x.fiyat), 0);
+    return pf(state.cikan) - (netNakit - iadeTop);
+  }
+
+  async function gunlukAcikKaydet() {
+    const ayar = bulutAyar();
+    if (!ayar.adres || !ayar.anahtar || !state.personelId) return;
+    try {
+      await fetch(ayar.adres + '/rest/v1/gunluk_acik?on_conflict=tarih,kasa_id', {
+        method: 'POST',
+        headers: { apikey: ayar.anahtar, Authorization: 'Bearer ' + ayar.anahtar,
+                   'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ tarih: tarihInput.value, kasa_id: KASA_ID, personel_id: state.personelId,
+                               personel: state.personel, fark: gunlukFarkHesapla(),
+                               guncelleme: new Date().toISOString() })
+      });
+    } catch (e) { /* çevrimdışıysa sessiz geç */ }
+  }
+
   // ---- Kayıt ve kilit ----
   let kilitli = false;
 
@@ -608,6 +651,7 @@
       kilitli = true;
       kilitUygula();
       durumYaz('Kayıt edildi ve kilitlendi.');
+      await gunlukAcikKaydet();
     } else {
       uyari('Kayıt gönderilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');
     }
@@ -702,5 +746,6 @@
   }, 30000);
   sayfaYukle().then(personelKontrol);
 </script>
+<footer class="tasarim-imza"><span class="imza-nokta"></span><span>Design by <b>Orhan Biltekin</b></span></footer>
 </body>
 </html>
