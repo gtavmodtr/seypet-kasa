@@ -580,10 +580,17 @@
     return { adres: sunucuAdresi(), anahtar: BULUT_ANAHTAR };
   }
 
+  // Değer girişi: kayıt kilitliyse veya personel girişi yoksa kapalı
+  function pasifMi() { return kilitli || !state.personel; }
   function kilitUygula() {
-    document.querySelectorAll('#kart input').forEach(i => i.disabled = kilitli);
-    document.querySelectorAll('.actions button.danger, #kayitBtn').forEach(b => b.disabled = kilitli);
-    document.getElementById('kilitBanner').style.display = kilitli ? 'block' : 'none';
+    const p = pasifMi();
+    document.querySelectorAll('#kart input').forEach(i => i.disabled = p);
+    document.querySelectorAll('.actions button.danger, #kayitBtn').forEach(b => b.disabled = p);
+    const banner = document.getElementById('kilitBanner');
+    banner.textContent = kilitli
+      ? 'Bu kayıt kilitlendi. Değişiklik için merkez bilgisayardan kilit açılmalı.'
+      : 'Değer girmek için personel şifresini girin.';
+    banner.style.display = p ? 'block' : 'none';
   }
 
   async function sayfaYukle() {
@@ -685,16 +692,16 @@
     } else {
       kutu.innerHTML = '<table class="iade-tablo"><thead><tr><th>Barkod</th><th>Ürün</th><th>Fiyat</th><th>Tarih</th><th>Saat</th><th></th></tr></thead><tbody>' +
         liste.map((x, i) => `<tr><td>${kacis(x.barkod)}</td><td>${kacis(x.urun || '')}</td><td>${para.format(pf(x.fiyat))}</td><td>${kacis(x.tarih)}</td><td>${kacis(x.saat)}</td>` +
-          `<td><button class="danger kucuk" ${kilitli ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
+          `<td><button class="danger kucuk" ${pasifMi() ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
         '</tbody></table>';
     }
     ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat', 'iadeEkleBtn'].forEach(id => {
-      document.getElementById(id).disabled = kilitli;
+      document.getElementById(id).disabled = pasifMi();
     });
   }
 
   function iadeEkle() {
-    if (kilitli) return;
+    if (pasifMi()) return;
     const barkod = document.getElementById('iadeBarkod').value.trim();
     const tarih = document.getElementById('iadeTarih').value;
     const saat = document.getElementById('iadeSaat').value;
@@ -715,7 +722,7 @@
   }
 
   async function iadeSil(i) {
-    if (kilitli) return;
+    if (pasifMi()) return;
     if (!(await onay('Bu iade kaydı silinsin mi?'))) return;
     state.iadeler.splice(i, 1);
     kaydet();
