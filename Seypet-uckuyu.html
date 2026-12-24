@@ -106,6 +106,7 @@
   .iade-tablo { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.85rem; }
   .iade-tablo th, .iade-tablo td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
   .iade-bos { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+  .iade-tablo input { font-size: 0.8rem; padding: 3px 4px; min-width: 0; width: 100%; }
   .modal-alt { display: flex; justify-content: flex-end; margin-top: 14px; }
   button.kucuk { padding: 4px 8px; font-size: 0.8rem; }
   .iade-bolum { border: 1px dashed #3f3f4a; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
@@ -695,13 +696,22 @@
       kutu.innerHTML = '<div class="iade-bos">Bu gün için iade kaydı yok.</div>';
     } else {
       kutu.innerHTML = '<table class="iade-tablo"><thead><tr><th>Barkod</th><th>Ürün</th><th>Fiyat</th><th>Tarih</th><th>Saat</th><th></th></tr></thead><tbody>' +
-        liste.map((x, i) => `<tr><td>${kacis(x.barkod)}</td><td>${kacis(x.urun || '')}</td><td>${para.format(pf(x.fiyat))}</td><td>${kacis(x.tarih)}</td><td>${kacis(x.saat)}</td>` +
+        liste.map((x, i) => `<tr><td>${kacis(x.barkod)}</td><td>${kacis(x.urun || '')}</td><td>${para.format(pf(x.fiyat))}</td><td><input type="date" value="${kacis(x.tarih)}" ${pasifMi() ? 'disabled' : ''} onchange="iadeSatirDuzelt(${i},'tarih',this.value)"></td><td><input type="time" value="${kacis(x.saat)}" ${pasifMi() ? 'disabled' : ''} onchange="iadeSatirDuzelt(${i},'saat',this.value)"></td>` +
           `<td><button class="danger kucuk" ${pasifMi() ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
         '</tbody></table>';
     }
     ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat'].forEach(id => {
       document.getElementById(id).disabled = pasifMi();
     });
+  }
+
+  // Listedeki her iade kaydının tarih ve saatini doğrudan satırdan düzeltir
+  function iadeSatirDuzelt(i, alan, deger) {
+    if (pasifMi() || !state.iadeler || !state.iadeler[i]) return;
+    if (!deger) { uyari('Tarih ve saat boş bırakılamaz.'); iadeListeCiz(); return; }
+    state.iadeler[i][alan] = deger;
+    kaydet();
+    iadeListeCiz();
   }
 
   function iadeEkle() {
