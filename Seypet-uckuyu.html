@@ -476,10 +476,6 @@
           <input type="text" inputmode="decimal" class="tutar" id="iadeFiyat" placeholder="Fiyat"
                  onchange="iadeEkle()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
         </div>
-        <div class="iade-satir2">
-          <input type="date" id="iadeTarih">
-          <input type="time" id="iadeSaat">
-</div>
         <div id="iadeListe"></div>
       </div>
       <div class="kasa-foot">
@@ -682,10 +678,6 @@
 
   // ---- İade ürün (kart içinde) ----
   function iadeHazirla() {
-    const d = new Date();
-    document.getElementById('iadeTarih').value = bugunStr();
-    document.getElementById('iadeSaat').value =
-      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     iadeListeCiz();
   }
 
@@ -700,7 +692,7 @@
           `<td><button class="danger kucuk" ${pasifMi() ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
         '</tbody></table>';
     }
-    ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat'].forEach(id => {
+    ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat'].forEach(id => {
       document.getElementById(id).disabled = pasifMi();
     });
   }
@@ -717,13 +709,13 @@
   function iadeEkle() {
     if (pasifMi()) return;
     const barkod = document.getElementById('iadeBarkod').value.trim();
-    const tarih = document.getElementById('iadeTarih').value;
-    const saat = document.getElementById('iadeSaat').value;
+    const simdi = new Date();
+    const tarih = bugunStr();
+    const saat = String(simdi.getHours()).padStart(2, '0') + ':' + String(simdi.getMinutes()).padStart(2, '0');
     const fiyat = pf(document.getElementById('iadeFiyat').value);
     const urun = document.getElementById('iadeUrunAdi').value.trim();
     if (!barkod) { uyari('Barkod numarası girin.'); return; }
     if (!(fiyat > 0)) { uyari('Ürün fiyatını girin.'); return; }
-    if (!tarih || !saat) { uyari('Alınan tarih ve saati girin.'); return; }
     state.iadeler = state.iadeler || [];
     state.iadeler.push({ barkod: barkod, urun: urun, fiyat: fiyat, tarih: tarih, saat: saat });
     kaydet();
