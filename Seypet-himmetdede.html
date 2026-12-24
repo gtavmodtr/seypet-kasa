@@ -486,6 +486,7 @@
         <div><span>Nakit (AdBlue düşülmüş)</span><b id="n">-</b></div>
         <div><span>Kredi Kartı</span><b id="c">-</b></div>
         <div><span>AdBlue</span><b id="a">-</b></div>
+        <div><span>Fiş İptal (bilgi)</span><b id="fi">-</b></div>
         <div class="toplam"><span>Toplam</span><span id="t">-</span></div>
         <div><span>Fark</span><span class="fark" id="f">-</span></div>
         <div class="kat"><span>Kategoriler</span><span id="kat">-</span></div>
@@ -503,8 +504,8 @@
   }
 
   function hesapla() {
-    let nakit = 0, kartTop = 0, adblue = 0, tk = 0, gd = 0, ic = 0, mm = 0;
-    state.z.forEach(r => { nakit += pf(r.n); kartTop += pf(r.c); adblue += pf(r.a); tk += pf(r.tk); gd += pf(r.gd); ic += pf(r.ic); mm += pf(r.mm); });
+    let nakit = 0, kartTop = 0, adblue = 0, tk = 0, gd = 0, ic = 0, mm = 0, fis = 0;
+    state.z.forEach(r => { nakit += pf(r.n); kartTop += pf(r.c); adblue += pf(r.a); tk += pf(r.tk); gd += pf(r.gd); ic += pf(r.ic); mm += pf(r.mm); fis += pf(r.i); });
     const katRenk = (ad, renk, t) => `<span style="color:${renk}">${ad} ${para.format(t)}</span>`;
     document.getElementById('kat').innerHTML = [
       katRenk('TEKEL', '#5eead4', tk), katRenk('GIDA', '#facc15', gd),
@@ -521,6 +522,7 @@
     document.getElementById('n').textContent = para.format(netNakit);
     document.getElementById('c').textContent = para.format(kartTop);
     document.getElementById('a').textContent = para.format(adblue);
+    document.getElementById('fi').textContent = para.format(fis);
     document.getElementById('t').textContent = para.format(toplam);
 
     const f = farkYazi(fark);
