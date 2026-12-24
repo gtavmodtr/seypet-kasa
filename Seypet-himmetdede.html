@@ -6,8 +6,8 @@
 <title>Seypet Gün Sonu - Himmetdede</title>
 <style>
   :root {
-    --bg: #0b0b0d; --card: #16161a; --card-2: #1f1f25; --text: #f5f5f5; --muted: #8e8e99;
-    --border: #2a2a33; --accent: #ff7a1a; --accent-dark: #e8650a; --accent-soft: rgba(255,122,26,0.12);
+    --bg: #030910; --card: #0b1c28; --card-2: #10283a; --text: #f5f5f5; --muted: #8e8e99;
+    --border: #173a4f; --accent: #ff7a1a; --accent-dark: #e8650a; --accent-soft: rgba(255,122,26,0.12);
     --danger: #ff4d4d; --ok: #3ddc97; --warn: #ffb020;
   }
   * { box-sizing: border-box; }
@@ -18,7 +18,7 @@
   .wrap { max-width: 560px; margin: 0 auto; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   h1.baslik { margin: 0 0 12px; font-size: 1.4rem; }
-  .date-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .date-wrap { display: flex; align-items: center; gap: 8px; color: #9fc7d6; font-weight: 600; }
   input {
     font: inherit; color: var(--text); background: var(--card);
     border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
@@ -31,7 +31,7 @@
     background: var(--accent); border-radius: 2px;
   }
   .card {
-    background: linear-gradient(160deg, var(--card) 0%, #101014 100%);
+    background: linear-gradient(160deg, var(--card) 0%, #0a1620 100%);
     border: 1px solid var(--border); border-top: 3px solid var(--accent);
     border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
@@ -160,25 +160,25 @@
 </head>
 <body>
 <div id="diyalogZemin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;z-index:1000;">
-  <div style="background:#16161a;border:1px solid #2a2a33;border-top:3px solid #ff7a1a;border-radius:14px;padding:22px;width:min(90vw,360px);">
+  <div style="background:#0b1c28;border:1px solid #173a4f;border-top:3px solid #ff7a1a;border-radius:14px;padding:22px;width:min(90vw,360px);">
     <div id="diyalogMetin" style="font-size:0.95rem;line-height:1.4;color:#f5f5f5;margin-bottom:16px;white-space:pre-line;"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button id="diyalogIptal" onclick="diyalogKapat(false)"
-              style="padding:10px 16px;border-radius:6px;border:1px solid #2a2a33;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
+              style="padding:10px 16px;border-radius:6px;border:1px solid #173a4f;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
       <button id="diyalogTamam" onclick="diyalogKapat(true)"
               style="padding:10px 16px;border:none;border-radius:6px;background:#ff7a1a;color:#111;font-weight:800;cursor:pointer;">Tamam</button>
     </div>
   </div>
 </div>
 <div id="personelSifreZemin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;z-index:999;">
-  <div style="background:#16161a;border:1px solid #2a2a33;border-top:3px solid #22c55e;border-radius:14px;padding:22px;width:min(90vw,340px);">
+  <div style="background:#0b1c28;border:1px solid #173a4f;border-top:3px solid #22c55e;border-radius:14px;padding:22px;width:min(90vw,340px);">
     <h2 style="margin:0 0 12px;color:#22c55e;font-size:1.05rem;text-transform:uppercase;">Personel Girişi</h2>
     <input type="password" id="personelSifreInput" placeholder="Personel şifresi"
            onkeydown="if(event.key==='Enter')personelSifreGonder()"
-           style="width:100%;font:inherit;padding:8px;border-radius:6px;border:1px solid #2a2a33;background:#1f1f25;color:#f5f5f5;">
+           style="width:100%;font:inherit;padding:8px;border-radius:6px;border:1px solid #173a4f;background:#10283a;color:#f5f5f5;">
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button onclick="personelSifreIptal()"
-              style="flex:1;padding:10px;border-radius:6px;border:1px solid #2a2a33;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
+              style="flex:1;padding:10px;border-radius:6px;border:1px solid #173a4f;background:transparent;color:#f5f5f5;cursor:pointer;">İptal</button>
       <button onclick="personelSifreGonder()"
               style="flex:1;padding:10px;border:none;border-radius:6px;background:#22c55e;color:#000;font-weight:800;cursor:pointer;">Giriş</button>
     </div>
@@ -195,11 +195,11 @@
       </linearGradient>
     </defs>
     <g transform="translate(10,10)">
-      <path d="M55 0 L110 18 L110 62 Q110 102 55 120 Q0 102 0 62 L0 18 Z" fill="#0b0b0d" stroke="url(#kalkanGrad)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M55 0 L110 18 L110 62 Q110 102 55 120 Q0 102 0 62 L0 18 Z" fill="#0b1c28" stroke="url(#kalkanGrad)" stroke-width="4" stroke-linejoin="round"/>
       <path d="M55 10 L100 24 L100 62 Q100 94 55 108 Q10 94 10 62 L10 24 Z" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
       <rect x="38" y="26" width="34" height="8" rx="2" fill="url(#kalkanGrad)"/>
       <rect x="42" y="36" width="26" height="40" rx="4" fill="url(#kalkanGrad)"/>
-      <rect x="47" y="43" width="16" height="10" rx="1.5" fill="#0b0b0d"/>
+      <rect x="47" y="43" width="16" height="10" rx="1.5" fill="#0b1c28"/>
       <path d="M68 48 Q78 48 78 60 L78 70" stroke="url(#kalkanGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
       <rect x="74" y="68" width="9" height="6" rx="2" fill="url(#kalkanGrad)"/>
       <rect x="32" y="78" width="46" height="5" rx="2" fill="url(#kalkanGrad)"/>
@@ -470,15 +470,15 @@
         <div class="iade-baslik">İade Ürün</div>
         <div class="iade-satir">
           <input type="text" id="iadeBarkod" inputmode="numeric" placeholder="Barkod"
-                 onkeydown="if(event.key==='Enter'){event.preventDefault();iadeEkle();}">
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('iadeUrunAdi').focus();}">
           <input type="text" id="iadeUrunAdi" placeholder="Ürün adı">
-          <input type="text" inputmode="decimal" class="tutar" id="iadeFiyat" placeholder="Fiyat">
+          <input type="text" inputmode="decimal" class="tutar" id="iadeFiyat" placeholder="Fiyat"
+                 onchange="iadeEkle()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
         </div>
         <div class="iade-satir2">
           <input type="date" id="iadeTarih">
           <input type="time" id="iadeSaat">
-          <button id="iadeEkleBtn" onclick="iadeEkle()">Ekle</button>
-        </div>
+</div>
         <div id="iadeListe"></div>
       </div>
       <div class="kasa-foot">
@@ -508,7 +508,11 @@
   function hesapla() {
     let nakit = 0, kartTop = 0, adblue = 0, tk = 0, gd = 0, ic = 0, mm = 0;
     state.z.forEach(r => { nakit += pf(r.n); kartTop += pf(r.c); adblue += pf(r.a); tk += pf(r.tk); gd += pf(r.gd); ic += pf(r.ic); mm += pf(r.mm); });
-    document.getElementById('kat').textContent = 'TEKEL ' + para.format(tk) + ' · GIDA ' + para.format(gd) + ' · İÇECEK ' + para.format(ic) + ' · MUH.MAL ' + para.format(mm);
+    const katRenk = (ad, renk, t) => `<span style="color:${renk}">${ad} ${para.format(t)}</span>`;
+    document.getElementById('kat').innerHTML = [
+      katRenk('TEKEL', '#5eead4', tk), katRenk('GIDA', '#facc15', gd),
+      katRenk('İÇECEK', '#60a5fa', ic), katRenk('MUH.MAL', '#c084fc', mm)
+    ].join(' <span style="color:#8e8e99">·</span> ');
     const netNakit = nakit - adblue;   // AdBlue nakit tutarından düşülür
     const toplam = netNakit + kartTop;
     const iadeTop = (state.iadeler || []).reduce((t, x) => t + pf(x.fiyat), 0);
@@ -695,7 +699,7 @@
           `<td><button class="danger kucuk" ${pasifMi() ? 'disabled' : ''} onclick="iadeSil(${i})">Sil</button></td></tr>`).join('') +
         '</tbody></table>';
     }
-    ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat', 'iadeEkleBtn'].forEach(id => {
+    ['iadeBarkod', 'iadeUrunAdi', 'iadeFiyat', 'iadeTarih', 'iadeSaat'].forEach(id => {
       document.getElementById(id).disabled = pasifMi();
     });
   }
